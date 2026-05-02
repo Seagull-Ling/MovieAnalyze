@@ -23,79 +23,153 @@ from sklearn.metrics.pairwise import cosine_similarity
 DATA_FILE_PATH = "data/MoviesData.csv"
 FONT_PATH = "fonts/SimHei.ttf"
 
-POSITIVE_WORDS = [
-    '精彩', '好', '棒', '优秀', '出色', '完美', '感动', '震撼', '经典', '喜欢',
-    '爱', '开心', '快乐', '高兴', '满意', '称赞', '赞美', '好评', '推荐',
-    '动人', '感人', '温暖', '治愈', '励志', '积极', '正面', '美好', '美妙',
-    '精彩绝伦', '扣人心弦', '跌宕起伏', '引人入胜', '回味无穷', '受益匪浅',
-    '优秀', '杰出', '卓越', '非凡', '精彩', '出色', '完美', '极佳', '顶级',
-    '一流', '上乘', '优质', '精彩', '好看', '耐看', '过瘾', '爽快', '刺激',
-    '浪漫', '温馨', '甜蜜', '幸福', '美好', '欢乐', '愉快', '喜悦', '兴奋',
-    '激动', '热血', '激昂', '振奋', '鼓舞', '励志', '积极', '向上', '阳光',
-    '美丽', '漂亮', '优雅', '优雅', '华丽', '精美', '精致', '细腻', '流畅',
-    '自然', '真实', '真诚', '诚恳', '热情', '热烈', '激情', '澎湃', '火爆',
-    '酷炫', '帅气', '靓丽', '清新', '脱俗', '高雅', '典雅', '古朴', '怀旧'
-]
+POSITIVE_WORDS = {
+    '希望': 2.0, '坚强': 1.5, '鼓励': 1.5, '美丽': 1.0, '漂亮': 1.0,
+    '幸福': 2.0, '美满': 1.5, '幸福美满': 2.5, '彬彬有礼': 1.0, '和平共处': 1.0,
+    '梦想': 1.5, '邂逅': 1.0, '天遂人愿': 2.0, '团圆': 1.5, '圆满': 1.5,
+    '成功': 2.0, '胜利': 2.0, '自由': 2.0, '真爱': 2.0, '友情': 1.5,
+    '亲情': 1.5, '爱情': 1.5, '温暖': 1.5, '温馨': 1.0, '甜蜜': 1.5,
+    '快乐': 1.5, '开心': 1.0, '喜悦': 1.5, '兴奋': 1.0, '激动': 1.0,
+    '感动': 2.0, '感人': 2.0, '治愈': 1.5, '励志': 1.5, '积极': 1.0,
+    '美好': 1.5, '美妙': 1.0, '精彩': 2.0, '出色': 1.5, '优秀': 1.5,
+    '完美': 2.0, '经典': 1.5, '喜欢': 1.5, '爱': 2.0, '热爱': 2.0,
+    '满意': 1.0, '称赞': 1.0, '赞美': 1.0, '推荐': 1.0, '动人': 1.5,
+    '震撼': 1.5, '扣人心弦': 1.5, '引人入胜': 1.5, '回味无穷': 1.0,
+    '受益匪浅': 1.5, '杰出': 1.5, '卓越': 1.5, '非凡': 1.5, '极佳': 1.5,
+    '顶级': 1.5, '一流': 1.5, '上乘': 1.0, '优质': 1.0, '好看': 1.5,
+    '耐看': 1.0, '过瘾': 1.0, '爽快': 1.0, '刺激': 1.0, '浪漫': 1.5,
+    '欢乐': 1.0, '愉快': 1.0, '热血': 1.0, '激昂': 1.0, '振奋': 1.0,
+    '鼓舞': 1.5, '向上': 1.0, '阳光': 1.0, '优雅': 1.0, '华丽': 1.0,
+    '精美': 1.0, '精致': 1.0, '细腻': 1.0, '流畅': 1.0, '自然': 1.0,
+    '真实': 1.0, '真诚': 1.0, '诚恳': 1.0, '热情': 1.0, '热烈': 1.0,
+    '激情': 1.0, '澎湃': 1.0, '火爆': 1.0, '酷炫': 1.0, '帅气': 1.0,
+    '靓丽': 1.0, '清新': 1.0, '脱俗': 1.0, '高雅': 1.0, '典雅': 1.0,
+    '古朴': 1.0, '怀旧': 1.0, '勇敢': 1.5, '勇气': 1.5, '坚定': 1.0,
+    '坚持': 1.0, '执着': 1.0, '追求': 1.0, '奋斗': 1.5, '努力': 1.0,
+    '拼搏': 1.5, '成长': 1.0, '蜕变': 1.0, '重生': 1.5, '新生': 1.0,
+    '守护': 1.0, '保护': 1.0, '关爱': 1.0, '关怀': 1.0, '帮助': 1.0,
+    '救助': 1.0, '拯救': 1.5, '救赎': 1.5, '原谅': 1.0, '宽恕': 1.0,
+    '理解': 1.0, '包容': 1.0, '信任': 1.0, '尊重': 1.0, '支持': 1.0,
+    '陪伴': 1.0, '守护': 1.0, '忠诚': 1.5, '真诚': 1.0, '诚实': 1.0,
+    '正直': 1.0, '善良': 1.5, '仁慈': 1.0, '慷慨': 1.0, '无私': 1.5,
+    '伟大': 1.5, '崇高': 1.0, '神圣': 1.0, '纯洁': 1.0, '高尚': 1.0,
+}
 
-NEGATIVE_WORDS = [
-    '差', '烂', '糟', '坏', '差', '垃圾', '失望', '无聊', '乏味', '枯燥',
-    '讨厌', '厌恶', '恶心', '烦人', '讨厌', '可恨', '可恶', '糟糕', '恶劣',
-    '低劣', '平庸', '普通', '一般', '失望', '绝望', '悲伤', '痛苦', '难过',
-    '伤心', '悲哀', '忧郁', '郁闷', '压抑', '沉重', '黑暗', '阴暗', '恐怖',
-    '可怕', '惊悚', '吓人', '恶心', '反感', '讨厌', '厌恶', '憎恨', '仇恨',
-    '无聊', '乏味', '空洞', '浅薄', '肤浅', '愚蠢', '弱智', '脑残', '傻逼',
-    '垃圾', '废品', '破烂', '废物', '没用', '浪费', '可惜', '遗憾', '后悔',
-    '失败', '失利', '挫折', '打击', '重创', '崩溃', '瓦解', '破灭', '毁灭',
-    '糟糕', '差劲', '恶劣', '低劣', '劣质', '粗糙', '简陋', '寒酸', '破旧',
-    '陈旧', '老化', '过时', '落伍', '落后', '衰退', '下降', '恶化', '堕落'
-]
+NEGATIVE_WORDS = {
+    '蒙冤': 2.0, '谋杀': 2.5, '囚禁': 2.0, '虚无缥缈': 1.0, '惩罚': 1.5,
+    '闭塞': 1.0, '诡异': 1.5, '孤独': 1.5, '恶化': 1.5, '威胁': 1.5,
+    '瘫痪': 1.5, '杀身之祸': 2.5, '不幸': 2.0, '洪水猛兽': 1.5, '战争': 2.5,
+    '疾病': 1.5, '死亡': 2.5, '分离': 1.5, '背叛': 2.0, '欺骗': 2.0,
+    '谎言': 1.5, '阴谋': 1.5, '诡计': 1.5, '陷阱': 1.5, '危险': 1.5,
+    '恐惧': 2.0, '害怕': 1.5, '惊恐': 1.5, '恐慌': 1.5, '绝望': 2.5,
+    '失望': 1.5, '失落': 1.0, '沮丧': 1.5, '悲伤': 2.0, '悲痛': 2.0,
+    '痛苦': 2.0, '难过': 1.5, '伤心': 1.5, '悲哀': 1.5, '忧郁': 1.5,
+    '郁闷': 1.0, '压抑': 1.5, '沉重': 1.0, '黑暗': 2.0, '阴暗': 1.5,
+    '恐怖': 2.0, '可怕': 1.5, '惊悚': 1.5, '吓人': 1.0, '恶心': 1.5,
+    '反感': 1.0, '讨厌': 1.5, '厌恶': 2.0, '憎恨': 2.5, '仇恨': 2.5,
+    '无聊': 1.0, '乏味': 1.0, '空洞': 1.0, '浅薄': 1.0, '肤浅': 1.0,
+    '愚蠢': 1.5, '弱智': 1.5, '差': 1.0, '烂': 1.5, '糟': 1.5,
+    '坏': 1.0, '垃圾': 2.0, '糟糕': 1.5, '恶劣': 1.5, '低劣': 1.5,
+    '平庸': 1.0, '普通': 0.5, '一般': 0.5, '失败': 2.0, '失利': 1.0,
+    '挫折': 1.5, '打击': 1.5, '重创': 2.0, '崩溃': 2.0, '瓦解': 1.5,
+    '破灭': 1.5, '毁灭': 2.5, '差劲': 1.0, '劣质': 1.0, '粗糙': 1.0,
+    '简陋': 1.0, '寒酸': 1.0, '破旧': 1.0, '陈旧': 0.5, '老化': 0.5,
+    '过时': 0.5, '落伍': 0.5, '落后': 1.0, '衰退': 1.0, '下降': 0.5,
+    '堕落': 2.0, '腐败': 2.0, '贪污': 2.0, '犯罪': 2.5, '暴力': 2.0,
+    '残忍': 2.0, '残酷': 2.0, '冷血': 1.5, '无情': 1.5, '冷漠': 1.0,
+    '自私': 1.5, '贪婪': 1.5, '虚伪': 1.5, '狡诈': 1.5, '阴险': 1.5,
+    '邪恶': 2.0, '恶魔': 2.0, '魔鬼': 2.0, '地狱': 2.0, '深渊': 1.5,
+    '绝境': 2.0, '困境': 1.5, '危机': 1.5, '灾难': 2.0, '灾害': 1.5,
+    '悲剧': 2.0, '悲惨': 2.0, '凄凉': 1.5, '孤寂': 1.5, '寂寞': 1.0,
+    '空虚': 1.0, '迷茫': 1.0, '困惑': 1.0, '疑惑': 1.0, '怀疑': 1.0,
+    '不信任': 1.0, '猜忌': 1.0, '嫉妒': 1.5, '妒忌': 1.5, '仇恨': 2.5,
+    '报复': 2.0, '复仇': 2.0, '伤害': 1.5, '损害': 1.0, '破坏': 1.5,
+    '摧毁': 2.0, '毁灭': 2.5, '灭亡': 2.0, '消失': 0.5, '离去': 0.5,
+    '离开': 0.5, '告别': 0.5, '分手': 1.0, '离婚': 1.0, '破裂': 1.5,
+    '破碎': 1.5, '残缺': 1.0, '缺陷': 1.0, '缺点': 0.5, '瑕疵': 0.5,
+    '遗憾': 1.0, '可惜': 1.0, '后悔': 1.0, '懊悔': 1.0, '愧疚': 1.0,
+    '内疚': 1.0, '羞愧': 1.0, '羞耻': 1.5, '耻辱': 2.0, '侮辱': 1.5,
+    '羞辱': 1.5, '欺负': 1.0, '欺凌': 1.5, '虐待': 2.0, '折磨': 2.0,
+    '煎熬': 1.5, '挣扎': 1.0, '痛苦': 2.0, '煎熬': 1.5, '折磨': 2.0,
+    '苦难': 2.0, '磨难': 1.5, '考验': 0.5, '挑战': 0.5, '压力': 1.0,
+    '负担': 1.0, '累赘': 1.0, '包袱': 1.0, '困境': 1.5, '窘境': 1.0,
+    '尴尬': 1.0, '难堪': 1.0, '羞耻': 1.5, '惭愧': 1.0, '愧疚': 1.0,
+}
 
 
 class SentimentAnalyzer:
     def __init__(self):
-        self.positive_words = set(POSITIVE_WORDS)
-        self.negative_words = set(NEGATIVE_WORDS)
+        self.positive_words = POSITIVE_WORDS
+        self.negative_words = NEGATIVE_WORDS
+        self.positive_word_list = sorted(POSITIVE_WORDS.keys(), key=lambda x: -len(x))
+        self.negative_word_list = sorted(NEGATIVE_WORDS.keys(), key=lambda x: -len(x))
+    
+    def find_words_in_text(self, text, word_list, word_dict):
+        found_words = []
+        total_weight = 0.0
+        
+        for word in word_list:
+            if word in text:
+                count = text.count(word)
+                weight = word_dict[word]
+                for _ in range(count):
+                    found_words.append(word)
+                total_weight += weight * count
+                text = text.replace(word, '□' * len(word))
+        
+        return found_words, total_weight
     
     def analyze(self, text):
-        words = jieba.lcut(text)
-        positive_count = 0
-        negative_count = 0
+        positive_words_found, positive_weight = self.find_words_in_text(
+            text, self.positive_word_list, self.positive_words
+        )
+        negative_words_found, negative_weight = self.find_words_in_text(
+            text, self.negative_word_list, self.negative_words
+        )
         
-        for word in words:
-            if word in self.positive_words:
-                positive_count += 1
-            elif word in self.negative_words:
-                negative_count += 1
+        positive_count = len(positive_words_found)
+        negative_count = len(negative_words_found)
+        total_count = positive_count + negative_count
+        total_weight = positive_weight + negative_weight
         
-        total = positive_count + negative_count
-        if total == 0:
+        if total_count == 0:
             return {
                 'sentiment': '中性',
-                'positive_score': 0,
-                'negative_score': 0,
+                'positive_score': 0.5,
+                'negative_score': 0.5,
                 'positive_words': [],
-                'negative_words': []
+                'negative_words': [],
+                'positive_weight': 0,
+                'negative_weight': 0
             }
         
-        positive_words_found = [w for w in words if w in self.positive_words]
-        negative_words_found = [w for w in words if w in self.negative_words]
+        if total_weight > 0:
+            positive_score = positive_weight / total_weight
+            negative_score = negative_weight / total_weight
+        else:
+            positive_score = positive_count / total_count
+            negative_score = negative_count / total_count
         
-        positive_score = positive_count / total
-        negative_score = negative_count / total
-        
-        if positive_score > negative_score:
+        if positive_weight > negative_weight:
             sentiment = '积极'
-        elif negative_score > positive_score:
+        elif negative_weight > positive_weight:
             sentiment = '消极'
         else:
-            sentiment = '中性'
+            if positive_count > negative_count:
+                sentiment = '积极'
+            elif negative_count > positive_count:
+                sentiment = '消极'
+            else:
+                sentiment = '中性'
         
         return {
             'sentiment': sentiment,
             'positive_score': round(positive_score, 2),
             'negative_score': round(negative_score, 2),
             'positive_words': positive_words_found,
-            'negative_words': negative_words_found
+            'negative_words': negative_words_found,
+            'positive_weight': round(positive_weight, 2),
+            'negative_weight': round(negative_weight, 2)
         }
 
 
@@ -974,13 +1048,15 @@ class MainWindow(QMainWindow):
         result_text = f"情感分析结果:\n\n"
         result_text += f"情感倾向: {result['sentiment']}\n"
         result_text += f"积极分数: {result['positive_score']:.2f}\n"
-        result_text += f"消极分数: {result['negative_score']:.2f}\n\n"
+        result_text += f"消极分数: {result['negative_score']:.2f}\n"
+        result_text += f"积极权重: {result['positive_weight']:.2f}\n"
+        result_text += f"消极权重: {result['negative_weight']:.2f}\n\n"
         
         if result['positive_words']:
-            result_text += f"识别到的积极词汇: {', '.join(result['positive_words'])}\n"
+            result_text += f"识别到的积极词汇 ({len(result['positive_words'])}个): {', '.join(result['positive_words'])}\n"
         
         if result['negative_words']:
-            result_text += f"识别到的消极词汇: {', '.join(result['negative_words'])}\n"
+            result_text += f"识别到的消极词汇 ({len(result['negative_words'])}个): {', '.join(result['negative_words'])}\n"
         
         if not result['positive_words'] and not result['negative_words']:
             result_text += "未识别到明显的情感词汇\n"
@@ -996,8 +1072,9 @@ class MainWindow(QMainWindow):
         sizes = [result['positive_score'], result['negative_score']]
         colors = ['#66bb6a', '#ef5350']
         
-        total_size = sum(sizes)
-        if total_size == 0:
+        has_words = len(result['positive_words']) > 0 or len(result['negative_words']) > 0
+        
+        if not has_words:
             ax1.pie([1], labels=['未检测到情感词汇'], colors=['#9e9e9e'],
                     autopct='', startangle=90, textprops={'fontsize': 12})
             ax1.text(0, 0, '中性', ha='center', va='center', fontsize=16, fontweight='bold')
