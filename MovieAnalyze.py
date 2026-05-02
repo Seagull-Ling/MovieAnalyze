@@ -996,8 +996,15 @@ class MainWindow(QMainWindow):
         sizes = [result['positive_score'], result['negative_score']]
         colors = ['#66bb6a', '#ef5350']
         
-        ax1.pie(sizes, labels=labels, colors=colors, autopct='%1.1f%%',
-                startangle=90, textprops={'fontsize': 12})
+        total_size = sum(sizes)
+        if total_size == 0:
+            ax1.pie([1], labels=['未检测到情感词汇'], colors=['#9e9e9e'],
+                    autopct='', startangle=90, textprops={'fontsize': 12})
+            ax1.text(0, 0, '中性', ha='center', va='center', fontsize=16, fontweight='bold')
+        else:
+            ax1.pie(sizes, labels=labels, colors=colors, autopct='%1.1f%%',
+                    startangle=90, textprops={'fontsize': 12})
+        
         ax1.set_title(f"情感倾向分布 (整体: {result['sentiment']})", fontsize=14, pad=20)
         
         x_labels = ['积极词汇', '消极词汇']
@@ -1013,6 +1020,7 @@ class MainWindow(QMainWindow):
         ax2.set_title('情感词汇数量统计', fontsize=14, pad=20)
         ax2.set_ylabel('词汇数量', fontsize=12)
         ax2.grid(axis='y', alpha=0.3)
+        ax2.set_ylim(bottom=0, top=max(counts) + 2 if max(counts) > 0 else 5)
         
         plt.tight_layout()
         
