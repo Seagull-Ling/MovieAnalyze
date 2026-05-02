@@ -14,12 +14,13 @@ from PyQt5.QtCore import Qt, QSize
 
 import database
 import rating_predictor
-from MovieAnalyze import (
-    show_wordcloud as generate_wordcloud,
-    show_heatmap as generate_heatmap,
-    show_pie_chart as generate_pie_chart,
-    DATA_FILE_PATH, FONT_PATH
-)
+import jieba
+from wordcloud import WordCloud, STOPWORDS
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+DATA_FILE_PATH = "data/MoviesData.csv"
+FONT_PATH = "fonts/SimHei.ttf"
 
 CURRENT_USER = None
 ALL_MOVIES = []
